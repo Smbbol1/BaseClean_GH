@@ -18,9 +18,31 @@ android {
         }
     }
 
+    signingConfigs {
+        create("ciFixed") {
+            val envKs = System.getenv("KEYSTORE_PATH")
+            if (!envKs.isNullOrBlank() && file(envKs).exists() && file(envKs).length() > 0) {
+                storeFile = file(envKs)
+                storePassword = System.getenv("KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("KEY_ALIAS")
+                keyPassword = System.getenv("KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
+        getByName("debug") {
+            val envKs = System.getenv("KEYSTORE_PATH")
+            if (!envKs.isNullOrBlank() && file(envKs).exists() && file(envKs).length() > 0) {
+                signingConfig = signingConfigs.getByName("ciFixed")
+            }
+        }
         release {
             isMinifyEnabled = false
+            val envKs = System.getenv("KEYSTORE_PATH")
+            if (!envKs.isNullOrBlank() && file(envKs).exists() && file(envKs).length() > 0) {
+                signingConfig = signingConfigs.getByName("ciFixed")
+            }
         }
     }
 

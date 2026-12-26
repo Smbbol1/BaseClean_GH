@@ -23,7 +23,20 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x ./gradlew
 
+      - name: Prepare Release Keystore
+        env:
+          B64: ${{ secrets.APP_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$B64" ]; then
+            printf "%s" "$B64" | tr -d '\n\r ' | base64 -d > "$RUNNER_TEMP/release.keystore" && test -s "$RUNNER_TEMP/release.keystore"
+            echo "KEYSTORE_PATH=$RUNNER_TEMP/release.keystore" >> $GITHUB_ENV
+          fi
+
       - name: Build Debug APK (ARMv8)
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.APP_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.APP_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.APP_KEY_PASSWORD }}
         run: ./gradlew assembleDebug
 
       - name: Upload Lintecam APK Artifact
